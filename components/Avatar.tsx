@@ -30,7 +30,7 @@ export function Avatar({ name, size = 44 }: Props) {
         end={{ x: 0.85, y: 1 }}
         style={styles.gradient}
       >
-        <View style={[StyleSheet.absoluteFillObject, noiseStyle as any]} />
+        <View style={[StyleSheet.absoluteFill, noiseStyle as any]} />
         <Text style={[styles.initials, { fontSize }]}>{initials}</Text>
       </LinearGradient>
     </View>

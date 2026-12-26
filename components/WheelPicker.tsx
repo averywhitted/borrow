@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback } from 'react';
-import { ScrollView, View, Text, StyleSheet, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, NativeSyntheticEvent, NativeScrollEvent, type ScrollViewInstance } from 'react-native';
 import { Font } from '../constants/theme';
 
 const ITEM_H = 56;
@@ -32,7 +32,7 @@ export function WheelPicker({
   indicatorBorder = 'rgba(255, 255, 255, 0.3)',
   indicatorBg = 'rgba(255,255,255,0.06)',
 }: Props) {
-  const ref = useRef<ScrollView>(null);
+  const ref = useRef<ScrollViewInstance>(null);
   const committedIndex = useRef(selectedIndex);
 
   useEffect(() => {
