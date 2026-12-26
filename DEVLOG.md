@@ -25,6 +25,7 @@ _Updated 2026-12-26 00:35 EST · branch `chore/expo-58`, stacked on `fix/borrow-
 - Expo 58.1, React Native 0.88, React 19.3, TypeScript 6. `package-lock.json` was regenerated.
 - `SafeAreaView` now comes from `react-native-safe-area-context`; React Native's own is deprecated and iOS only.
 - `app.json`: splash settings moved into the `expo-splash-screen` plugin, and `web.output` is pinned to `single` because 58 defaults to a server.
+- Pinned `react-native-worklets` 0.13.3 and `react-native-reanimated` 4.7.1, the versions Expo 58 supports. expo-router pulls them in, npm picked newer ones, and the iPhone app then failed to compile.
 **State:** `tsc` clean, 4 tests pass, `expo-doctor` run, web build clicked through. Needs a fresh development build on a phone; the App Store's Expo Go may not support 58 yet.
 
 ### 2026-12-26 00:20 — Dev log started; critical flow bugs fixed
