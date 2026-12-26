@@ -1,4 +1,5 @@
-import { ScrollView, View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Animated } from 'react-native';
+import { ScrollView, View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useRef, useCallback, useMemo } from 'react';
 import { router } from 'expo-router';
 import { Radius, Font, getColors, getShadow } from '../../constants/theme';

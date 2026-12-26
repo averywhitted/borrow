@@ -1,7 +1,8 @@
 import {
   ScrollView, View, Text, TouchableOpacity,
-  StyleSheet, SafeAreaView, Animated,
+  StyleSheet, Animated,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useState, useRef, useCallback, useMemo } from 'react';
 import { router } from 'expo-router';

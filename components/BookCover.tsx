@@ -23,7 +23,7 @@ export function BookCover({ title, author, width, height, borderRadius = 6 }: Pr
         style={styles.gradient}
       >
         {/* Noise texture overlay (web only) */}
-        <View style={[StyleSheet.absoluteFillObject, noiseStyle as any]} />
+        <View style={[StyleSheet.absoluteFill, noiseStyle as any]} />
 
         {/* Title + author at bottom */}
         <View style={styles.textBlock}>

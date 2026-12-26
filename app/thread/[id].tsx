@@ -1,7 +1,8 @@
 import {
   ScrollView, View, Text, TextInput, TouchableOpacity,
-  StyleSheet, SafeAreaView, KeyboardAvoidingView, Platform,
+  StyleSheet, KeyboardAvoidingView, Platform, type ScrollViewInstance,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, useRef, useEffect, useMemo } from 'react';
@@ -17,7 +18,7 @@ export default function ThreadScreen() {
   const { id, draft } = useLocalSearchParams<{ id: string; draft?: string }>();
   const thread = useThread(id);
   const [message, setMessage] = useState(typeof draft === 'string' ? draft : '');
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const isDark = useIsDark();
   const C = getColors(isDark);

@@ -4,8 +4,9 @@
  * Actual auth is stubbed (issue #13 — blocked on backend).
  */
 import {
-  View, Text, StyleSheet, SafeAreaView,
+  View, Text, StyleSheet,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { MaterialIcons } from '@expo/vector-icons';
