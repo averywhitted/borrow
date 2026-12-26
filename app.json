@@ -35,6 +35,14 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Borrow uses the photos you pick to send them to a neighbor.",
+          "cameraPermission": "Borrow uses the camera to take photos you send to a neighbor.",
+          "microphonePermission": false
+        }
       ]
     ]
   }

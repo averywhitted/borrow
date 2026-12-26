@@ -46,10 +46,10 @@ export function TabBar() {
 
   if (!sidebar) {
     return (
-      <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: p.nav, paddingBottom: Math.max(bottom, 10) }]}>
+      <View accessibilityRole="tablist" style={[styles.bar, { backgroundColor: p.nav, borderTopColor: p.line, paddingBottom: Math.max(bottom, 10) }]}>
         {items.map((t) => (
           <Press key={t.href} shadow={0} style={styles.tab} {...t.props}>
-            <View style={[styles.pill, t.on && { borderColor: Ink, backgroundColor: Hue.you, boxShadow: `2px 2px 0px ${Ink}` }]}>
+            <View style={[styles.pill, t.on && { borderColor: Ink, backgroundColor: Hue.you, boxShadow: `2px 2px 0px ${p.shadow}` }]}>
               <Icon name={t.icon} color={t.on ? Ink : p.navText} />
               {t.n > 0 && <View style={styles.badge}><Count n={t.n} tone="you" /></View>}
             </View>
@@ -61,7 +61,7 @@ export function TabBar() {
   }
   const text = p.sidebar === p.nav ? p.text : Ink;
   return (
-    <View style={[styles.side, { backgroundColor: p.sidebar, paddingTop: Math.max(top, 20) + 14, paddingBottom: Math.max(bottom, 24), paddingLeft: left + 16, width: Wide.sidebarWidth + left }]}>
+    <View style={[styles.side, { backgroundColor: p.sidebar, borderRightColor: p.line, paddingTop: Math.max(top, 20) + 14, paddingBottom: Math.max(bottom, 24), paddingLeft: left + 16, width: Wide.sidebarWidth + left }]}>
       <T v="title" color={text} style={{ paddingLeft: 5, marginBottom: 20 }}>Borrow</T>
       <View accessibilityRole="tablist" style={{ gap: 8 }}>
         {items.map((t) => (
@@ -87,10 +87,10 @@ export function TabBar() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: Border, borderTopColor: Ink, paddingTop: 10, paddingHorizontal: 6 },
+  bar: { flexDirection: 'row', borderTopWidth: Border, paddingTop: 10, paddingHorizontal: 6 },
   tab: { flex: 1, borderWidth: 0, minHeight: 50, alignItems: 'center', gap: 4 },
   pill: { width: 54, height: 32, borderRadius: 16, borderWidth: Border, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -9, right: -9, transform: [{ scale: 0.8 }] },
-  side: { paddingRight: 16, borderRightWidth: Border, borderRightColor: Ink },
+  side: { paddingRight: 16, borderRightWidth: Border },
   link: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14 },
 });

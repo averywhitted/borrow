@@ -8,10 +8,12 @@ import { nameOf, NEIGHBORS } from '../store/neighbors';
 import { blocked, toggle, waitlist, wishlist } from '../store/saved';
 import { books, ME, removeFromShelf, shelf } from '../store/shelf';
 import { usePalette } from '../store/theme';
+import { Blurb, Facts, SameAuthor } from './AboutBook';
 import { Avatar } from './Avatar';
 import { BookCover } from './BookCover';
 import { Dots } from './graphics';
 import { openLoan } from './LoanCard';
+import { Rating, Reviews } from './Reviews';
 import { Footer, goBack, useTopSpace } from './Screen';
 import { Confirm } from './Sheet';
 import { GroundContext, Paper, T } from './T';
@@ -69,13 +71,16 @@ export function BookDetail({ bookId, pane }: { bookId: string; pane?: boolean })
             </View>
           </GroundContext.Provider>
           <View style={{ paddingTop: top + 2, alignItems: 'center', pointerEvents: 'none' }}>
-            <BookCover book={book} width={coverWidth} shadow={8} style={{ transform: [{ rotate: '-3deg' }] }} />
+            <GroundContext.Provider value={Paper}>
+              <BookCover book={book} width={coverWidth} shadow={8} style={{ transform: [{ rotate: '-3deg' }] }} />
+            </GroundContext.Provider>
           </View>
           <View style={{ gap: 24, marginTop: 18 }}>
             <View style={{ gap: 6 }}>
               <T v="title">{book.title}</T>
               <T sub>{facts}</T>
-              {book.about && <T style={{ marginTop: 4 }}>{book.about}</T>}
+              <Rating bookId={bookId} />
+              <View style={{ marginTop: 6 }}><Blurb book={book} /></View>
             </View>
             {loan && (
               <Card tone={isLender(loan) ? 'lend' : 'borrow'}>
@@ -124,6 +129,9 @@ export function BookDetail({ bookId, pane }: { bookId: string; pane?: boolean })
                 {lender && <Button small label={`See ${nameOf(lender.id)}’s shelf`} onPress={() => router.push({ pathname: '/user/[id]', params: { id: lender.id } })} style={{ alignSelf: 'flex-start' }} />}
               </Section>
             )}
+            <Facts book={book} />
+            <Reviews bookId={bookId} />
+            <SameAuthor book={book} />
           </View>
         </View>
       </ScrollView>

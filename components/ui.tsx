@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { Border, Font, Hue, Ink, Radius } from '../constants/theme';
 import { GroundContext, Paper, T, useGround } from './T';
+import { useIsDark, usePalette } from '../store/theme';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 
@@ -177,12 +178,13 @@ export function Empty({ title, text, action, onAction, tone = 'lend' }: { title:
 /** Rows that lead to other screens, in one outlined box. */
 export function Menu({ items }: { items: { label: string; detail?: string; onPress: () => void }[] }) {
   const ground = useGround();
+  const p = usePalette();
   return (
     <View style={[styles.menu, { backgroundColor: ground.surface }]}>
       {items.map((item, i) => (
         <Press
           key={item.label} shadow={0} onPress={item.onPress} accessibilityLabel={item.label} accessibilityHint={item.detail}
-          style={[styles.menuRow, i > 0 && { borderTopWidth: Border }]}
+          style={[styles.menuRow, i > 0 && { borderTopWidth: Border, borderTopColor: p.line }]}
         >
           <View style={{ flex: 1 }}>
             <T v="bold">{item.label}</T>
@@ -225,13 +227,14 @@ interface FieldProps extends TextInputProps {
 
 export function Field({ label, optional, error, icon, raised, style, multiline, ...rest }: FieldProps) {
   const ground = useGround();
+  const dark = useIsDark();
   return (
     <View style={{ gap: 8 }}>
       {label && <T v="strong">{label}{optional && <T sub> (optional)</T>}</T>}
       <View
         style={[
           styles.field, { backgroundColor: ground.surface }, multiline && { minHeight: 96, alignItems: 'flex-start' },
-          raised && { boxShadow: `4px 4px 0px ${Ink}` }, error && { backgroundColor: Hue.late },
+          raised && { boxShadow: `4px 4px 0px ${ground.shadow}` }, error && { backgroundColor: Hue.late },
         ]}
       >
         {icon && <Icon name={icon} size={20} color={ground.text} />}
@@ -239,6 +242,7 @@ export function Field({ label, optional, error, icon, raised, style, multiline, 
           accessibilityLabel={label ?? rest.placeholder}
           placeholderTextColor={error ? Ink : ground.sub}
           maxFontSizeMultiplier={1.6}
+          keyboardAppearance={dark ? 'dark' : 'light'}
           {...rest}
           multiline={multiline}
           style={[styles.input, { color: error ? Ink : ground.text }, multiline && { paddingTop: 13, minHeight: 92, textAlignVertical: 'top' }, style]}
@@ -252,7 +256,7 @@ export function Field({ label, optional, error, icon, raised, style, multiline, 
 const styles = StyleSheet.create({
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 },
   icon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  chip: { alignSelf: 'center', minHeight: 44, borderRadius: 22, paddingHorizontal: 15, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 4 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   segments: { flexDirection: 'row', borderWidth: Border, borderColor: Ink, borderRadius: Radius.pill, padding: 3 },
   segment: { flex: 1, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },

@@ -3,17 +3,18 @@ import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Border, Hue, Ink } from '../constants/theme';
 import { getBook } from '../store/shelf';
-import { usePalette } from '../store/theme';
+import { usePalette, useStatusBar } from '../store/theme';
 import { BookCover } from './BookCover';
 import { Burst, Dots } from './graphics';
 import { Footer, useTopSpace } from './Screen';
-import { T } from './T';
+import { GroundContext, Paper, T } from './T';
 import { Button } from './ui';
 
 /** An almost empty shelf and one thing to do: add a book. */
 export function FirstBook({ burst, title, text, tab, extra }: { burst: string; title: string; text: string; tab?: boolean; extra?: ReactNode }) {
   const p = usePalette();
   const top = useTopSpace();
+  useStatusBar('dark');
   const book = getBook('dune')!;
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
@@ -23,7 +24,9 @@ export function FirstBook({ burst, title, text, tab, extra }: { burst: string; t
           <View style={styles.scene} aria-hidden>
             <View style={[styles.slot, { left: 22, width: 72, height: 106 }]} />
             <View style={[styles.slot, { right: 22, width: 82, height: 122 }]} />
-            <BookCover book={book} width={122} shadow={6} style={{ position: 'absolute', bottom: 22, left: 98, transform: [{ rotate: '-7deg' }] }} />
+            <GroundContext.Provider value={Paper}>
+              <BookCover book={book} width={122} shadow={6} style={{ position: 'absolute', bottom: 22, left: 98, transform: [{ rotate: '-7deg' }] }} />
+            </GroundContext.Provider>
             <View style={styles.plank} />
           </View>
           <View style={[styles.burst, { top: top + 6 }]}>

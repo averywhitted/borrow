@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { daysUntil } from '../lib/dates';
-import { dueSoon, dueText, isLate, loanCard, loanPill, openWith } from '../lib/loanText';
+import { dueSoon, dueText, isLate, loanCard, loanPill, openWith, returnDays } from '../lib/loanText';
 import {
   agreeToLend, answerMoreTime, askForMoreTime, askToBorrow, cancelRequest, declineRequest, getLoan, handOver, isAvailable, loans, markReturned,
   needsMyAnswer, planReturn, turnOf, undoAgree,
@@ -101,4 +101,13 @@ test('a book typed in by hand only exists once it is on my shelf', () => {
   addToShelf(book, 'Good');
   assert.equal(getBook(book.id)?.title, 'Zzyzx Road');
   assert.equal(copyOf(book.id, ME)?.condition, 'Worn');
+});
+
+test('a return is never planned past the due date', () => {
+  const now = new Date(2026, 11, 26, 9).getTime();
+  const due = (d: number) => new Date(2026, 11, d, 12).getTime();
+  assert.deepEqual(returnDays(due(29), now), [0, 1, 2, 3]);
+  assert.deepEqual(returnDays(due(26), now), [0]);
+  assert.equal(returnDays(due(31) + 30 * 86_400_000, now).length, 7);
+  assert.equal(returnDays(due(19), now).length, 7);
 });

@@ -17,6 +17,9 @@ const PATHS = {
   plus: 'M12 5v14M5 12h14',
   send: 'M12 20V5M6 11l6-6 6 6',
   scan: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M12 8v8M16 8v8',
+  star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4 6.4 20.4l1.1-6.3L3 9.7l6.200-.9z',
+  camera: `M3 7h4l2-3h6l2 3h4v12H3z${dot(12, 13, 3.5)}`,
+  photo: `M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5${dot(16, 9, 1)}`,
   close: 'M6 6l12 12M18 6L6 18',
 };
 export type IconName = keyof typeof PATHS;

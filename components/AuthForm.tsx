@@ -38,7 +38,7 @@ export function AuthForm({ mode }: { mode: 'signup' | 'login' }) {
       {signup && <Field label="Name" value={name} onChangeText={setName} autoCapitalize="words" autoComplete="name" error={tried ? problems.name : undefined} />}
       <Field label="Email" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" error={tried ? problems.email : undefined} />
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry={!show} autoCapitalize="none" autoComplete="off" onSubmitEditing={go} error={tried ? problems.password : undefined} />
-      <View style={{ alignItems: 'flex-start' }}><Chip label="Show password" role="checkbox" on={show} onPress={() => setShow(!show)} /></View>
+      <View style={{ flexDirection: 'row' }}><Chip label="Show password" role="checkbox" on={show} onPress={() => setShow(!show)} /></View>
       {signup && <T v="detail" sub>By creating an account you agree to the <T v="tag" accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => router.push('/privacy')}>privacy policy</T>.</T>}
     </Screen>
   );

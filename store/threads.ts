@@ -1,3 +1,4 @@
+import type { Photo } from '../lib/photo';
 import { createStore, newId } from './create';
 
 export interface Message {
@@ -6,6 +7,7 @@ export interface Message {
   text: string;
   /** A book shown under the message. */
   bookId?: string;
+  photo?: Photo;
 }
 
 /** One conversation for each neighbor, kept under the neighbor's id. */
@@ -62,6 +64,7 @@ function add(neighborId: string, message: Omit<Message, 'id'>): void {
 }
 
 export const sendMessage = (neighborId: string, text: string, bookId?: string) => add(neighborId, { from: 'me', text, bookId });
+export const sendPhoto = (neighborId: string, photo: Photo) => add(neighborId, { from: 'me', text: 'Photo', photo });
 /** A line in the conversation that both people see, such as "You lent Dune to Sasha". */
 export const addNote = (neighborId: string, text: string) => add(neighborId, { from: 'note', text });
 

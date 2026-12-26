@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { CATALOG } from '../data/catalog';
 import { coverSvg, fitTitle } from '../lib/cover';
 import { genresIn, listNearby, matches, mixNeighbors } from '../lib/browse';
+import { DETAILS } from '../data/bookDetails';
+import { addComment, averageStars, deleteReview, reviews, reviewsOf, saveReview } from '../store/reviews';
 import { createCoverFinder, parseCover } from '../services/covers';
 import { getNeighbor, NEIGHBORS } from '../store/neighbors';
 import { books, shelf } from '../store/shelf';
@@ -60,4 +62,33 @@ test('looks each book up once, one at a time, and stops when told to slow down',
   assert.equal(await find('C', 'z'), null);
   assert.equal(await find('D', 'z'), null);
   assert.equal(calls, 3);
+});
+
+test('every sample book has a full page', () => {
+  for (const b of CATALOG) assert.ok(b.about && b.year && b.pages && DETAILS[b.id]?.more, b.id);
+  assert.deepEqual(Object.keys(DETAILS).filter((id) => !CATALOG.some((b) => b.id === id)), []);
+  for (const r of reviews.get()) {
+    assert.ok(CATALOG.some((b) => b.id === r.bookId) && getNeighbor(r.byId), r.id);
+    assert.ok(r.comments.every((c) => getNeighbor(c.byId) && c.at <= Date.now()), r.id);
+  }
+});
+
+test('one review a person, which others can answer', () => {
+  const of = (hidden?: string[]) => reviewsOf('orbital', reviews.get(), hidden);
+  assert.equal(averageStars(of()), '3.5');
+  assert.equal(averageStars([]), undefined);
+  assert.equal(saveReview('orbital', 0, 'x'), false);
+  saveReview('orbital', 5, ' Lovely ');
+  saveReview('orbital', 2, 'Changed my mind');
+  const mine = of()[0];
+  assert.deepEqual([mine.byId, mine.stars, mine.text, of().length], ['me', 2, 'Changed my mind', 3]);
+  addComment(mine.id, '  ');
+  addComment(mine.id, 'Hm');
+  assert.equal(of()[0].comments.length, 1);
+  assert.ok(of(['lily']).every((r) => r.byId !== 'lily' && r.comments.every((c) => c.byId !== 'lily')));
+  const theirs = of()[1];
+  deleteReview(theirs.id);
+  assert.equal(of().length, 3, 'only my own can be deleted');
+  deleteReview(mine.id);
+  assert.equal(of().length, 2);
 });

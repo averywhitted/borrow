@@ -27,17 +27,21 @@ export interface Palette {
   sidebar: string;
   text: string;
   sub: string;
+  /** Hard shadow under things you can press. */
+  shadow: string;
+  /** Lines between parts of a screen. */
+  line: string;
 }
 
 export const Light: Palette = {
   bg: '#FFFFFF', surface: '#FFFFFF', nav: '#FFFFFF', navText: '#565656', sidebar: Hue.lendSoft,
-  text: '#000000', sub: '#565656',
+  text: '#000000', sub: '#565656', shadow: Ink, line: Ink,
 };
 
-/** A deep ground, so black outlines and shadows still show. */
+/** Almost black, with a purple tint. Shadows and lines turn purple, because black ones would vanish. */
 export const Dark: Palette = {
-  bg: '#33275E', surface: '#54449A', nav: '#1B1530', navText: '#C5BBE3', sidebar: '#1B1530',
-  text: '#FFFFFF', sub: '#D6CCF2',
+  bg: '#120E1C', surface: '#2C2443', nav: '#0B0812', navText: '#B9AEDB', sidebar: '#0B0812',
+  text: '#FFFFFF', sub: '#C9BFE6', shadow: '#5B4A99', line: '#4A3D75',
 };
 
 export const Font = {

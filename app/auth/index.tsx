@@ -3,26 +3,27 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { BookCover } from '../../components/BookCover';
 import { Burst, Dots } from '../../components/graphics';
 import { Footer, useTopSpace } from '../../components/Screen';
-import { T } from '../../components/T';
+import { GroundContext, Paper, T } from '../../components/T';
 import { Button } from '../../components/ui';
 import { Border, Hue, Ink } from '../../constants/theme';
 import { getBook } from '../../store/shelf';
-import { usePalette } from '../../store/theme';
+import { usePalette, useStatusBar } from '../../store/theme';
 
 const FAN: [id: string, tilt: string, left: number, bottom: number][] = [['fahrenheit-451', '-12deg', 20, 18], ['jane-eyre', '11deg', 188, 18], ['life-of-pi', '-2deg', 100, 34]];
 
 export default function Welcome() {
   const p = usePalette();
   const top = useTopSpace();
+  useStatusBar('dark');
   return (
     <View style={{ flex: 1, backgroundColor: p.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
         <View style={[styles.hero, { paddingTop: top + 60 }]}>
           <Dots color={Hue.orange} />
-          <View style={{ width: 320, height: 240 }} aria-hidden>
+          <GroundContext.Provider value={Paper}><View style={{ width: 320, height: 240 }} aria-hidden>
             {FAN.map(([id, tilt, left, bottom]) => <BookCover key={id} book={getBook(id)!} width={118} shadow={5} style={{ position: 'absolute', left, bottom, transform: [{ rotate: tilt }] }} />)}
             <Burst size={96} style={{ position: 'absolute', right: -14, top: -40 }}><T center color={Ink} v="bold" allowFontScaling={false}>Free</T></Burst>
-          </View>
+          </View></GroundContext.Provider>
         </View>
         <View style={styles.column}>
           <T v="title">Borrow books from your neighbors</T>

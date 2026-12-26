@@ -8,7 +8,7 @@ import { LoanDetail } from '../../components/LoanDetail';
 import { LoanRow } from '../../components/LoanCard';
 import { Screen } from '../../components/Screen';
 import { Split } from '../../components/Split';
-import { T } from '../../components/T';
+import { T, useGround } from '../../components/T';
 import { Button, Card, Empty, Pill, Section, Segmented } from '../../components/ui';
 import { Border, Hue, Ink } from '../../constants/theme';
 import type { Book } from '../../data/catalog';
@@ -27,6 +27,7 @@ type Pick = { kind: 'book' | 'loan'; id: string };
 const LEAN = [80, 72, 82, 76];
 
 function Shelf({ items, onOpen }: { items: Book[]; onOpen: (id: string) => void }) {
+  const { shadow } = useGround();
   const [width, setWidth] = useState(350);
   const perRow = Math.max(2, Math.floor((width - 12) / 84));
   const rows: Book[][] = [];
@@ -42,7 +43,7 @@ function Shelf({ items, onOpen }: { items: Book[]; onOpen: (id: string) => void 
               </Pressable>
             ))}
           </View>
-          <View style={styles.plank} />
+          <View style={[styles.plank, { boxShadow: `4px 4px 0px ${shadow}` }]} />
         </View>
       ))}
     </View>
@@ -136,6 +137,6 @@ export default function Library() {
 
 const styles = StyleSheet.create({
   standing: { flexDirection: 'row', alignItems: 'flex-end', gap: 9, paddingHorizontal: 6, marginBottom: -Border },
-  plank: { height: 14, borderWidth: Border, borderColor: Ink, borderRadius: 5, backgroundColor: Hue.orange, boxShadow: `4px 4px 0px ${Ink}` },
+  plank: { height: 14, borderWidth: Border, borderColor: Ink, borderRadius: 5, backgroundColor: Hue.orange },
   wish: { flexDirection: 'row', alignItems: 'center', gap: 13, padding: 11 },
 });

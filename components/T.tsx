@@ -4,12 +4,12 @@ import { Font, Hue, Ink } from '../constants/theme';
 import { usePalette } from '../store/theme';
 
 /** Text and surface colors for whatever a component sits on. */
-export interface Ground { text: string; sub: string; surface: string }
+export interface Ground { text: string; sub: string; surface: string; shadow: string }
 
 /** Pastel cards and white paper keep black text in dark mode too. */
-export const Paper: Ground = { text: Ink, sub: '#3D3D3D', surface: Hue.white };
+export const Paper: Ground = { text: Ink, sub: '#3D3D3D', surface: Hue.white, shadow: Ink };
 /** Strong colors: purple, teal. */
-export const Bold: Ground = { text: Hue.white, sub: Hue.white, surface: Hue.white };
+export const Bold: Ground = { text: Hue.white, sub: Hue.white, surface: Hue.white, shadow: Ink };
 
 export const GroundContext = createContext<Ground | null>(null);
 export function useGround(): Ground {

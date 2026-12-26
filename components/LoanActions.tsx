@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { addDays, plural, shortDate, weekday } from '../lib/dates';
+import { isLate, returnDays } from '../lib/loanText';
 import {
   agreeToLend, answerMoreTime, askForMoreTime, cancelRequest, declineRequest, extended, handOver, isAvailable, isLender, markReturned,
   otherId, planReturn, undoAgree, type Loan,
@@ -18,13 +19,15 @@ export const meetingPlaces = (neighborId: string) => [`${nameOf(neighborId)}’s
 function ReturnSheet({ loan, visible, onClose }: { loan: Loan; visible: boolean; onClose: () => void }) {
   const name = nameOf(otherId(loan));
   const places = meetingPlaces(otherId(loan));
-  const [ahead, setAhead] = useState(1);
+  const days = returnDays(loan.dueAt!);
+  const [ahead, setAhead] = useState(days[Math.min(1, days.length - 1)]);
   const [place, setPlace] = useState(places[0]);
   const day = (n: number) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `${weekday(addDays(Date.now(), n))} ${new Date(addDays(Date.now(), n)).getDate()}`);
   return (
     <Sheet visible={visible} title="Set up the return" onClose={onClose}>
       <T v="strong">Which day?</T>
-      <Chips options={[0, 1, 2, 3, 4, 5, 6]} value={ahead} onChange={setAhead} name={day} />
+      <T v="detail" sub>{isLate(loan) ? 'It’s already late, so sooner is better.' : loan.moreWeeks ? `It’s due ${shortDate(loan.dueAt!)} unless ${name} gives you more time.` : `It’s due ${shortDate(loan.dueAt!)}.`}</T>
+      <Chips options={days} value={ahead} onChange={setAhead} name={day} />
       <T v="strong">Where?</T>
       <Chips options={places} value={place} onChange={setPlace} />
       <Button label={`Tell ${name}`} icon="send" tone="borrow" onPress={() => { planReturn(loan.id, { place, at: addDays(Date.now(), ahead) }); onClose(); }} />

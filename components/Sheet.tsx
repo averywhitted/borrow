@@ -18,7 +18,7 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
       <GroundContext.Provider value={null}>
         <KeyboardAvoidingView behavior="padding" style={[styles.back, sidebar && { justifyContent: 'center' }]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} tabIndex={-1} />
-          <View accessibilityViewIsModal style={[styles.panel, { backgroundColor: p.bg }, sidebar ? styles.middle : { paddingBottom: bottom + 20, borderBottomWidth: 0 }]}>
+          <View accessibilityViewIsModal style={[styles.panel, { backgroundColor: p.bg, borderColor: p.line }, sidebar ? styles.middle : { paddingBottom: bottom + 20, borderBottomWidth: 0 }]}>
             <View style={styles.head}>
               <T v="section" style={{ flex: 1, paddingTop: 11 }}>{title}</T>
               <IconButton icon="close" label="Close" onPress={onClose} />

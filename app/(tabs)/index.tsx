@@ -89,7 +89,7 @@ export default function Browse() {
     const made = items.map((item) => <BookTile key={item.book.id} item={item} width={width} selected={item.book.id === selected} onPress={() => open(item.book.id)} />);
     return grid
       ? <View style={styles.grid}>{made}</View>
-      : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>{made}</ScrollView>;
+      : <ScrollView horizontal style={styles.row} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.shelf}>{made}</ScrollView>;
   };
   const block = (title: string, items: Listing[], width: number) => (
     <Section title={title} gap={0} inset>{tiles(items, sidebar ? 130 : width, sidebar)}</Section>
@@ -108,7 +108,7 @@ export default function Browse() {
             </Card>
           )}
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
+        <ScrollView horizontal style={styles.row} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">
           <Chip label={`${walk} min`} icon="down" on onPress={() => setChoosing(true)} />
           {genres.map((g) => <Chip key={g} label={g} on={g === inGenre} onPress={() => setGenre(g === inGenre ? undefined : g)} />)}
         </ScrollView>
@@ -129,8 +129,10 @@ export default function Browse() {
 }
 
 const styles = StyleSheet.create({
+  // Scroll views grow to fill spare height unless told not to.
+  row: { flexGrow: 0 },
   due: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 11 },
-  chips: { paddingHorizontal: 20, paddingTop: 2, paddingBottom: 5, gap: 10 },
+  chips: { paddingHorizontal: 20, paddingTop: 2, paddingBottom: 5, gap: 10, alignItems: 'center' },
   shelf: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 26, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8 },
 });

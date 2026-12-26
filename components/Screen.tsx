@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Border, Ink } from '../constants/theme';
+import { Border } from '../constants/theme';
 import { usePalette } from '../store/theme';
 import { IconButton } from './ui';
 import { T } from './T';
@@ -24,7 +24,7 @@ export function Footer({ children, tab }: { children: ReactNode; tab?: boolean }
   const { bottom } = useSafeAreaInsets();
   const p = usePalette();
   return (
-    <View style={[styles.footer, { backgroundColor: p.bg, paddingBottom: (tab ? 0 : bottom) + 16 }]}>
+    <View style={[styles.footer, { backgroundColor: p.bg, borderTopColor: p.line, paddingBottom: (tab ? 0 : bottom) + 16 }]}>
       <View style={styles.column}>{children}</View>
     </View>
   );
@@ -73,5 +73,5 @@ export function Screen({ title, nav, right, footer, children, wide, gap = 26 }: 
 const styles = StyleSheet.create({
   column: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: 46 },
-  footer: { borderTopWidth: Border, borderTopColor: Ink, paddingTop: 14 },
+  footer: { borderTopWidth: Border, paddingTop: 14 },
 });

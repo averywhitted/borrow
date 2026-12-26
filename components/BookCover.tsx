@@ -3,6 +3,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-n
 import { SvgXml } from 'react-native-svg';
 import { Border, Font, Hue, Ink } from '../constants/theme';
 import type { Book } from '../data/catalog';
+import { useGround } from './T';
 import { coverSvg } from '../lib/cover';
 import { findCover } from '../services/covers';
 
@@ -21,6 +22,7 @@ interface Props {
 export const BookCover = memo(function BookCover({ book, width, shadow, selected, style }: Props) {
   const [found, setFound] = useState<string | null>(null);
   const [broken, setBroken] = useState<string | null>(null);
+  const ground = useGround();
   const { id, title, author, coverUrl } = book;
   useEffect(() => {
     if (coverUrl) return;
@@ -38,7 +40,7 @@ export const BookCover = memo(function BookCover({ book, width, shadow, selected
       aria-hidden
       style={[
         { width, height: width * 1.5, borderRadius: radius, borderWidth: Border, borderColor: Ink, backgroundColor: Hue.white },
-        !!shadow && { boxShadow: `${shadow}px ${shadow}px 0px ${Ink}` },
+        !!shadow && { boxShadow: `${shadow}px ${shadow}px 0px ${ground.shadow}` },
         selected && { outlineWidth: 4, outlineColor: Hue.borrow, outlineOffset: 3, outlineStyle: 'solid' },
         style,
       ]}

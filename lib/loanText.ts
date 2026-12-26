@@ -76,3 +76,9 @@ export const dueSoon = (all: Loan[], now?: number): Loan | undefined =>
 export const dueStamp = (l: Loan, now?: number) => ({
   top: isLate(l, now) ? 'WAS DUE' : isLender(l) ? 'BACK' : weekday(l.dueAt!), main: shortDate(l.dueAt!).toUpperCase(), tone: toneOf(l, now),
 });
+
+/** Days from today I can bring a book back: up to a week ahead, never past the due date. Late books get the whole week. */
+export function returnDays(dueAt: number, now?: number): number[] {
+  const left = daysUntil(dueAt, now);
+  return Array.from({ length: left < 0 ? 7 : Math.min(left, 6) + 1 }, (_, i) => i);
+}
