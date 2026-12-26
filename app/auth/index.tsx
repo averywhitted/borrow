@@ -1,130 +1,45 @@
-/**
- * Auth landing — shown when a user is logged out.
- * Connects to login and signup flows.
- * Actual auth is stubbed (issue #13 — blocked on backend).
- */
-import {
-  View, Text, StyleSheet,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { MaterialIcons } from '@expo/vector-icons';
-import { Radius, Font, getColors, getShadow } from '../../constants/theme';
-import { useIsDark } from '../../store/theme';
-import { AnimatedButton } from '../../components/AnimatedButton';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { BookCover } from '../../components/BookCover';
+import { Burst, Dots } from '../../components/graphics';
+import { Footer, useTopSpace } from '../../components/Screen';
+import { T } from '../../components/T';
+import { Button } from '../../components/ui';
+import { Border, Hue, Ink } from '../../constants/theme';
+import { getBook } from '../../store/shelf';
+import { usePalette } from '../../store/theme';
 
-export default function AuthLandingScreen() {
-  const isDark = useIsDark();
-  const C = getColors(isDark);
-  const styles = useMemo(() => makeStyles(C), [isDark]);
+const FAN: [id: string, tilt: string, left: number, bottom: number][] = [['fahrenheit-451', '-12deg', 20, 18], ['jane-eyre', '11deg', 188, 18], ['life-of-pi', '-2deg', 100, 34]];
 
+export default function Welcome() {
+  const p = usePalette();
+  const top = useTopSpace();
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: C.background }]}>
-
-      <View style={styles.container}>
-
-        {/* Brand */}
-        <View style={styles.brandSection}>
-          <View style={[styles.appIcon, { backgroundColor: C.teal, borderColor: C.black }, getShadow(isDark)]}>
-            <MaterialIcons name="menu-book" size={40} color={C.white} />
+    <View style={{ flex: 1, backgroundColor: p.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <View style={[styles.hero, { paddingTop: top + 60 }]}>
+          <Dots color={Hue.orange} />
+          <View style={{ width: 320, height: 240 }} aria-hidden>
+            {FAN.map(([id, tilt, left, bottom]) => <BookCover key={id} book={getBook(id)!} width={118} shadow={5} style={{ position: 'absolute', left, bottom, transform: [{ rotate: tilt }] }} />)}
+            <Burst size={96} style={{ position: 'absolute', right: -14, top: -40 }}><T center color={Ink} v="bold" allowFontScaling={false}>Free</T></Burst>
           </View>
-          <Text style={[styles.appName, { color: C.black }]}>Borrow</Text>
-          <Text style={[styles.tagline, { color: C.gray }]}>
-            Share books with your neighbors.{'\n'}No library card needed.
-          </Text>
         </View>
-
-        {/* Feature highlights */}
-        <View style={[styles.featureCard, { backgroundColor: C.white, borderColor: C.black }, getShadow(isDark)]}>
-          {[
-            { icon: 'search', text: 'Find books nearby' },
-            { icon: 'swap-horiz', text: 'Request, lend, return' },
-            { icon: 'people', text: 'Build your reading community' },
-          ].map(f => (
-            <View key={f.text} style={styles.featureRow}>
-              <View style={[styles.featureIcon, { backgroundColor: isDark ? C.pillActive : '#EEF2FF' }]}>
-                <MaterialIcons name={f.icon as any} size={18} color={C.teal} />
-              </View>
-              <Text style={[styles.featureText, { color: C.black }]}>{f.text}</Text>
-            </View>
-          ))}
+        <View style={styles.column}>
+          <T v="title">Borrow books from your neighbors</T>
+          <T>See what’s on the shelves near you, ask for a book, and meet around the corner. No library card needed.</T>
         </View>
-
-        {/* CTAs */}
-        <View style={styles.ctaSection}>
-          <AnimatedButton
-            style={[styles.primaryBtn, { backgroundColor: C.teal, borderColor: C.black }, getShadow(isDark)]}
-            onPress={() => router.push('/auth/signup')}
-          >
-            <Text style={[styles.primaryBtnText, { color: C.white }]}>Create account</Text>
-          </AnimatedButton>
-
-          <AnimatedButton
-            style={[styles.secondaryBtn, { backgroundColor: C.white, borderColor: C.black }, getShadow(isDark)]}
-            onPress={() => router.push('/auth/login')}
-          >
-            <Text style={[styles.secondaryBtnText, { color: C.black }]}>Log in</Text>
-          </AnimatedButton>
-
-          <Text style={[styles.termsNote, { color: C.gray }]}>
-            By continuing you agree to our{' '}
-            <Text
-              style={{ textDecorationLine: 'underline' }}
-              onPress={() => router.push('/privacy')}
-            >
-              Privacy Policy
-            </Text>
-            {' '}and Terms of Service.
-          </Text>
+      </ScrollView>
+      <Footer>
+        <View style={{ gap: 14 }}>
+          <Button label="Create account" tone="lend" onPress={() => router.push('/auth/signup')} />
+          <Button small label="Log in" onPress={() => router.push('/auth/login')} />
         </View>
-
-      </View>
-    </SafeAreaView>
+      </Footer>
+    </View>
   );
 }
 
-function makeStyles(C: ReturnType<typeof getColors>) {
-  return StyleSheet.create({
-    safeArea: { flex: 1 },
-    container: {
-      flex: 1, paddingHorizontal: 24, paddingVertical: 32,
-      justifyContent: 'space-between',
-    },
-
-    brandSection: { alignItems: 'center', gap: 12 },
-    appIcon: {
-      width: 80, height: 80, borderRadius: 20, borderWidth: 1,
-      alignItems: 'center', justifyContent: 'center',
-    },
-    appName: { fontSize: 32, fontWeight: '800', fontFamily: Font.extraBold },
-    tagline: { fontSize: 15, fontFamily: Font.regular, textAlign: 'center', lineHeight: 22 },
-
-    featureCard: {
-      borderWidth: 1, borderRadius: Radius.card,
-      padding: 20, gap: 14,
-    },
-    featureRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    featureIcon: {
-      width: 36, height: 36, borderRadius: 10,
-      alignItems: 'center', justifyContent: 'center',
-    },
-    featureText: { fontSize: 14, fontFamily: Font.bold, fontWeight: '600' },
-
-    ctaSection: { gap: 12 },
-    primaryBtn: {
-      borderWidth: 1, borderRadius: Radius.card,
-      paddingVertical: 15, alignItems: 'center',
-    },
-    primaryBtnText: { fontSize: 15, fontWeight: '800', fontFamily: Font.extraBold },
-    secondaryBtn: {
-      borderWidth: 1, borderRadius: Radius.card,
-      paddingVertical: 15, alignItems: 'center',
-    },
-    secondaryBtnText: { fontSize: 15, fontWeight: '700', fontFamily: Font.bold },
-    termsNote: {
-      fontSize: 11, fontFamily: Font.regular,
-      textAlign: 'center', lineHeight: 18,
-    },
-  });
-}
+const styles = StyleSheet.create({
+  hero: { borderBottomWidth: Border, borderBottomColor: Ink, alignItems: 'center', paddingBottom: 14, overflow: 'hidden' },
+  column: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 24, gap: 14 },
+});

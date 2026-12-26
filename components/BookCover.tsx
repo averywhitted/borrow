@@ -1,62 +1,54 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Font } from '../constants/theme';
-import { getGradient, noiseStyle } from '../utils/gradient';
+import { memo, useEffect, useMemo, useState } from 'react';
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { SvgXml } from 'react-native-svg';
+import { Border, Font, Hue, Ink } from '../constants/theme';
+import type { Book } from '../data/catalog';
+import { coverSvg } from '../lib/cover';
+import { findCover } from '../services/covers';
 
 interface Props {
-  title: string;
-  author?: string;
+  book: Pick<Book, 'id' | 'title' | 'author' | 'coverUrl'>;
   width: number;
-  height: number;
-  borderRadius?: number;
+  shadow?: number;
+  selected?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function BookCover({ title, author, width, height, borderRadius = 6 }: Props) {
-  const [colorTop, colorBottom] = getGradient(title);
+/**
+ * A book's cover at 2:3. Shows the real cover when there is one. The drawn cover
+ * sits underneath, so a slow, missing or broken image never leaves a hole.
+ */
+export const BookCover = memo(function BookCover({ book, width, shadow, selected, style }: Props) {
+  const [found, setFound] = useState<string | null>(null);
+  const [broken, setBroken] = useState<string | null>(null);
+  const { id, title, author, coverUrl } = book;
+  useEffect(() => {
+    if (coverUrl) return;
+    let live = true;
+    setFound(null);
+    findCover(title, author).then((url) => { if (live && url) setFound(url); });
+    return () => { live = false; };
+  }, [title, author, coverUrl]);
 
+  const xml = useMemo(() => coverSvg({ id, title, author }, Font.heavy), [id, title, author]);
+  const uri = coverUrl ?? found;
+  const radius = width >= 130 ? 8 : width >= 60 ? 6 : 4;
   return (
-    <View style={{ width, height, borderRadius, overflow: 'hidden', borderWidth: 1, borderColor: '#000' }}>
-      <LinearGradient
-        colors={[colorTop, colorBottom]}
-        start={{ x: 0.15, y: 0 }}
-        end={{ x: 0.85, y: 1 }}
-        style={styles.gradient}
-      >
-        {/* Noise texture overlay (web only) */}
-        <View style={[StyleSheet.absoluteFill, noiseStyle as any]} />
-
-        {/* Title + author at bottom */}
-        <View style={styles.textBlock}>
-          <Text style={[styles.title, { fontSize: Math.max(7, Math.round(width * 0.12)) }]} numberOfLines={3}>
-            {title}
-          </Text>
-          {author && (
-            <Text style={[styles.author, { fontSize: Math.max(6, Math.round(width * 0.09)) }]} numberOfLines={1}>
-              {author}
-            </Text>
-          )}
-        </View>
-      </LinearGradient>
+    <View
+      aria-hidden
+      style={[
+        { width, height: width * 1.5, borderRadius: radius, borderWidth: Border, borderColor: Ink, backgroundColor: Hue.white },
+        !!shadow && { boxShadow: `${shadow}px ${shadow}px 0px ${Ink}` },
+        selected && { outlineWidth: 4, outlineColor: Hue.borrow, outlineOffset: 3, outlineStyle: 'solid' },
+        style,
+      ]}
+    >
+      <View style={[StyleSheet.absoluteFill, { borderRadius: radius - Border, overflow: 'hidden' }]}>
+        <SvgXml xml={xml} width="100%" height="100%" />
+        {uri && uri !== broken && (
+          <Image source={{ uri }} resizeMode="cover" onError={() => setBroken(uri)} style={StyleSheet.absoluteFill} />
+        )}
+      </View>
     </View>
   );
-}
-
-const styles = StyleSheet.create({
-  gradient: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    padding: 6,
-  },
-  textBlock: {
-    gap: 2,
-  },
-  title: {
-    color: 'rgba(255,255,255,0.95)',
-    fontFamily: Font.bold,
-    lineHeight: undefined,
-  },
-  author: {
-    color: 'rgba(255,255,255,0.6)',
-    fontFamily: Font.regular,
-  },
 });

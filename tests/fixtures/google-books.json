@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "volumeInfo": {} },
+    { "volumeInfo": { "imageLinks": {
+      "smallThumbnail": "http://books.google.com/books/content?id=EXAMPLE&printsec=frontcover&img=1&zoom=5&edge=curl&source=gbs_api",
+      "thumbnail": "http://books.google.com/books/content?id=EXAMPLE&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+    } } }
+  ]
+}

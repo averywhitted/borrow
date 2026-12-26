@@ -1,23 +1,53 @@
 # Dev Log — Borrow
 
 ## Resume here
-_Updated 2026-12-26 00:35 EST · branch `chore/expo-58`, stacked on `fix/borrow-requests` (PR 28)_
+_Updated 2026-12-26 00:43 EST · branch `feat/redesign`, stacked on `chore/expo-58` (PR 29), stacked on `fix/borrow-requests` (PR 28)_
 
-**Project:** Neighborhood book sharing app. Expo, React Native, expo-router, TypeScript. Sample data only, no backend.
-**Current goal:** Fix the broken flows, upgrade Expo 55 to 58, then build the approved redesign. Accounts and a database are a later step Avery has not asked for yet.
+**Project:** Neighborhood book sharing app. Expo 58, React Native, expo-router, TypeScript. Sample data only, no backend.
+**Current goal:** Get PRs 28, 29 and the redesign reviewed and merged, in that order. Accounts and a database are a later step Avery has not asked for yet ("everything except making it real").
+
+**Where things stand:**
+- Every screen is rebuilt from the approved mockups (https://claude.ai/artifact/Rf7EeqAC2pRA1eLLz7CHiP, "Redesign" page), with iPad layouts and dark mode.
+- One loan record (`store/loans.ts`) drives Browse, Book, Library, Messages and the loan page. State lives in memory and resets on launch.
+- Real covers are ready but off: `EXPO_PUBLIC_LIVE_COVERS=1` turns on `services/covers.ts`. No live request has been made with it.
 
 **Next steps:**
-1. Build the redesign on `feat/redesign`: https://claude.ai/artifact/Rf7EeqAC2pRA1eLLz7CHiP ("Redesign" page).
+1. Try the redesign on a real iPhone and iPad (new development build needed) and fix what shows up: keyboard, sheets over modals, VoiceOver, large text.
+2. Turn on live covers for one short run and check the images look right.
+3. Barcode scanning (camera plus a book lookup). The scan screen says it isn't ready.
+
+**Waiting on the user / open questions:**
+- Review and merge of the three PRs.
 
 **Watch out for:**
 - The checkout is in an iCloud folder. Install and run from a copy in `~/Library/Caches/Borrow-dev`.
 - Keep live Google Books calls to a bare minimum (Avery, 2026-12-26: don't get us rate limited by testing).
+- Text inside pastel cards must be black in dark mode too: put it in a `Card tone=` or a `GroundContext` (`components/T.tsx`).
+- Only pressable things get a hard shadow (`components/Press.tsx`). Information cards stay flat.
+- iOS can't dash a single border; use `Dashes` in `components/graphics.tsx`.
+- `Alert.alert` does nothing on web; use `Confirm` in `components/Sheet.tsx`.
 - `backup/local-uncommitted-2026-12-26` (local only) and `stash@{0}` hold older uncommitted work from this Mac.
 
+**Key files:** `constants/theme.ts` (colors, type), `components/ui.tsx` (buttons, cards, fields), `store/loans.ts` (loan steps), `lib/loanText.ts` (all wording about loans), `data/catalog.ts` (sample books)
 **Run / test:** `npm install`, `npm run typecheck`, `npm test`, `npx expo start --web`
 
 ## History
 <!-- newest first -->
+
+### 2026-12-26 00:43 — Redesign of every screen
+**Asked:** Build the approved neo-brutalist mockups, shared pieces first, then every screen, with iPad layouts. Covers ready for real art, with a designed fallback.
+**Done:**
+- Shared pieces in `components/`: text, buttons, chips, cards, stamps, burst, dots, sheets, screen frame, tab bar and sidebar. `react-native-svg` added; `@expo/vector-icons` and `expo-linear-gradient` removed.
+- `store/loans.ts`: asked, agreed, out, returned. Only the person whose turn it is gets a button. Due dates start at the handoff. Setting up a return and asking for more time are recorded on the loan.
+- New screens: `app/loan/[id].tsx`, `app/first-book.tsx`. Book page, conversation and loan page also work as the iPad's right-hand pane.
+- Covers: a real image when there is one, over a cover drawn from the title (`lib/cover.ts`). Lookup is one at a time, once per book, and stops when Google says to slow down.
+- Block, delete conversation, reminders, wishlist and "notify me" now change something. Dead buttons are gone (Share, Not interested, Rate the app).
+**Decisions:**
+- Screens say what isn't real yet (sign up, reports, notifications, scanning) instead of pretending.
+- "Search by title" is the main button on the first-book screen, not "Scan a barcode" as in the mockup, until scanning works.
+- "A short walk away" takes one book per neighbor in turn, so the nearest person doesn't fill the row.
+**State:** `tsc` clean, 15 tests pass, `expo-doctor` 20/20 before the version pin below. A web build was clicked through end to end at phone size and looked at from 320 wide to iPad, light and dark. The iPhone app compiles (Release, simulator SDK) but was not run: no simulator or device was opened. Android was not compiled.
+**Next:** Try it on real devices.
 
 ### 2026-12-26 00:35 — Expo 55 to 58
 **Asked:** Move to Expo 58 before the redesign.

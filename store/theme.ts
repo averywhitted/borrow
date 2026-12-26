@@ -1,36 +1,21 @@
-import { useColorScheme } from 'react-native';
-import { useState, useEffect } from 'react';
+import { useColorScheme, useWindowDimensions } from 'react-native';
+import { Dark, Light, Wide, type Palette } from '../constants/theme';
+import { createStore } from './create';
 
 export type ThemePref = 'light' | 'dark' | 'system';
+export const themePref = createStore<ThemePref>('system');
 
-let _pref: ThemePref = 'system';
-const _listeners = new Set<() => void>();
-
-export function getThemePref(): ThemePref {
-  return _pref;
-}
-
-export function setThemePref(pref: ThemePref) {
-  _pref = pref;
-  _listeners.forEach(fn => fn());
-}
-
-export function subscribeThemePref(fn: () => void): () => void {
-  _listeners.add(fn);
-  return () => _listeners.delete(fn);
-}
-
-export function useThemePref(): ThemePref {
-  const [pref, setPref] = useState<ThemePref>(_pref);
-  useEffect(() => subscribeThemePref(() => setPref(getThemePref())), []);
-  return pref;
-}
-
-/** Returns true when dark mode is active, based on preference + device scheme. */
 export function useIsDark(): boolean {
-  const deviceScheme = useColorScheme();
-  const pref = useThemePref();
-  if (pref === 'dark') return true;
-  if (pref === 'light') return false;
-  return deviceScheme === 'dark';
+  const device = useColorScheme();
+  const pref = themePref.use();
+  return pref === 'system' ? device === 'dark' : pref === 'dark';
+}
+
+export const usePalette = (): Palette => (useIsDark() ? Dark : Light);
+
+/** Which layout fits. The height check keeps a phone on its side in the phone layout. */
+export function useLayout() {
+  const { width, height } = useWindowDimensions();
+  const sidebar = width >= Wide.sidebar && height >= Wide.minHeight;
+  return { width, sidebar, pane: sidebar && width >= Wide.pane };
 }
