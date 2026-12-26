@@ -5,22 +5,26 @@
 export interface Neighbor {
   id: string;
   name: string;
-  distance: string;
-  books: number;
-  borrows: number;
-  lends: number;
+  /** Minutes on foot. */
+  walk: number;
+  color: string;
+  pronouns?: string;
+  bio?: string;
+  /** Books lent before the loans kept in this app. */
+  lent: number;
 }
 
-const NEIGHBORS: Neighbor[] = [
-  { id: 'jaydon', name: 'Jaydon Workman', distance: '0.3 mi', books: 24, borrows: 8, lends: 14 },
-  { id: 'priya', name: 'Priya Okonkwo', distance: '0.5 mi', books: 18, borrows: 7, lends: 11 },
-  { id: 'mira', name: 'Mira Siphron', distance: '0.6 mi', books: 24, borrows: 19, lends: 22 },
-  { id: 'marcus', name: 'Marcus Lee', distance: '0.4 mi', books: 12, borrows: 3, lends: 5 },
-  { id: 'sasha', name: 'Sasha Volkov', distance: '0.7 mi', books: 9, borrows: 4, lends: 6 },
-  { id: 'lily', name: 'Lily Chen', distance: '0.8 mi', books: 15, borrows: 6, lends: 9 },
-  { id: 'carlos', name: 'Carlos Reyes', distance: '1.1 mi', books: 7, borrows: 3, lends: 5 },
+export const NEIGHBORS: Neighbor[] = [
+  { id: 'jaydon', name: 'Jaydon Workman', walk: 6, color: '#FFC53D', pronouns: 'he/him', lent: 14, bio: 'Big sci-fi and literary fiction reader. I lend happily, just bring them back on time.' },
+  { id: 'marcus', name: 'Marcus Lee', walk: 9, color: '#B9E36B', lent: 5, bio: 'I love a good thriller and anything by Stephen King.' },
+  { id: 'lily', name: 'Lily Chen', walk: 11, color: '#CDB4FF', lent: 9 },
+  { id: 'priya', name: 'Priya Okonkwo', walk: 12, color: '#FF9EB5', pronouns: 'she/her', lent: 11, bio: 'Mostly fiction. Working my way through everything Octavia Butler wrote.' },
+  { id: 'mira', name: 'Mira Siphron', walk: 12, color: '#7EDCB5', lent: 22 },
+  { id: 'sasha', name: 'Sasha Volkov', walk: 14, color: '#FF9A62', lent: 6 },
+  { id: 'carlos', name: 'Carlos Reyes', walk: 15, color: '#9CC9FF', lent: 5 },
 ];
 
-export function getNeighbor(id: string | undefined): Neighbor | undefined {
-  return NEIGHBORS.find((n) => n.id === id);
-}
+export const getNeighbor = (id: string | undefined) => NEIGHBORS.find((n) => n.id === id);
+export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
+/** First name for a neighbor id. */
+export const nameOf = (id: string) => firstName(getNeighbor(id)?.name ?? 'Neighbor');

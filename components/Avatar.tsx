@@ -1,55 +1,19 @@
-import { View, Text, StyleSheet } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Font } from '../constants/theme';
-import { getGradient, noiseStyle } from '../utils/gradient';
+import { View } from 'react-native';
+import { Border, Font, Hue, Ink } from '../constants/theme';
+import { getNeighbor } from '../store/neighbors';
+import { profile } from '../store/profile';
+import { ME } from '../store/shelf';
+import { T } from './T';
 
-interface Props {
-  name: string;
-  size?: number;
-}
+const initials = (name: string) => name.trim().split(/\s+/).map((w) => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
 
-function getInitials(name: string): string {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0] ?? '')
-    .join('')
-    .toUpperCase();
-}
-
-export function Avatar({ name, size = 44 }: Props) {
-  const [colorTop, colorBottom] = getGradient(name);
-  const initials = getInitials(name);
-  const fontSize = Math.round(size * 0.32);
-
+/** Initials on the person's color. The name is always written beside it. */
+export function Avatar({ id, size = 44 }: { id: string; size?: number }) {
+  const me = profile.use();
+  const person = id === ME ? { name: me.name, color: Hue.you } : getNeighbor(id);
   return (
-    <View style={[styles.wrapper, { width: size, height: size, borderRadius: size / 2 }]}>
-      <LinearGradient
-        colors={[colorTop, colorBottom]}
-        start={{ x: 0.15, y: 0 }}
-        end={{ x: 0.85, y: 1 }}
-        style={styles.gradient}
-      >
-        <View style={[StyleSheet.absoluteFill, noiseStyle as any]} />
-        <Text style={[styles.initials, { fontSize }]}>{initials}</Text>
-      </LinearGradient>
+    <View aria-hidden style={{ width: size, height: size, borderRadius: size / 2, borderWidth: Border, borderColor: Ink, backgroundColor: person?.color ?? Hue.white, alignItems: 'center', justifyContent: 'center' }}>
+      <T allowFontScaling={false} color={Ink} style={{ fontFamily: Font.heavy, fontSize: size * 0.34, lineHeight: size * 0.45 }}>{initials(person?.name ?? '?')}</T>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  wrapper: {
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: '#000',
-  },
-  gradient: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  initials: {
-    color: 'rgba(255,255,255,0.95)',
-    fontFamily: Font.extraBold,
-  },
-});
