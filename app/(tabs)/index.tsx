@@ -8,7 +8,7 @@ import { useState, useRef, useEffect, useMemo } from 'react';
 import { Radius, Font, getColors, getShadow } from '../../constants/theme';
 import { BookCover } from '../../components/BookCover';
 import { AnimatedButton } from '../../components/AnimatedButton';
-import { toggleWishlist } from '../../store/wishlist';
+import { toggleWishlist, useIsWishlisted } from '../../store/wishlist';
 import { useBooks } from '../../store/library';
 import { useIsDark } from '../../store/theme';
 

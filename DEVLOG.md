@@ -1,0 +1,31 @@
+# Dev Log — Borrow
+
+## Resume here
+_Updated 2026-12-26 00:20 EST · branch `fix/borrow-requests` off `main` @ `c0181c3`_
+
+**Project:** Neighborhood book sharing app. Expo, React Native, expo-router, TypeScript. Sample data only, no backend.
+**Current goal:** Fix the broken flows, upgrade Expo 55 to 58, then build the approved redesign. Accounts and a database are a later step Avery has not asked for yet.
+
+**Next steps:**
+1. Upgrade to Expo 58 on `chore/expo-58`.
+2. Build the redesign on `feat/redesign`: https://claude.ai/artifact/Rf7EeqAC2pRA1eLLz7CHiP ("Redesign" page).
+
+**Watch out for:**
+- The checkout is in an iCloud folder. Install and run from a copy in `~/Library/Caches/Borrow-dev`.
+- Keep live Google Books calls to a bare minimum (Avery, 2026-12-26: don't get us rate limited by testing).
+- `backup/local-uncommitted-2026-12-26` (local only) and `stash@{0}` hold older uncommitted work from this Mac.
+
+**Run / test:** `npm install`, `npm run typecheck`, `npm test`, `npx expo start --web`
+
+## History
+<!-- newest first -->
+
+### 2026-12-26 00:20 — Dev log started; critical flow bugs fixed
+**Asked:** Fix the Home crash and broken borrow requests found in the audit (https://claude.ai/artifact/9q2xuQjtMmht2u2UJfEiec).
+**Done:**
+- `store/neighbors.ts` is the one list of neighbors. Book page, request screen and threads each had their own ids, so requests went to the wrong person.
+- Book page's bottom button names who it asks and passes the book along; the request screen refuses to send without both.
+- Only the person who received a request can answer it (`answerRequest`), and the status line names the right person. Accepting also marks the book as lent.
+- Home imports `useIsWishlisted`, so "..." no longer crashes. Adding a book puts it in the library.
+- Fixed the duplicate `style` in `components/WheelPicker.tsx`; listed `@expo/vector-icons`.
+**State:** `tsc` clean, 4 tests pass (`tests/requests.test.ts`), flows clicked through in a web build with outside requests blocked. Not run on a phone or simulator.

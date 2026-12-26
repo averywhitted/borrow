@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { sendMessage } from './threads';
+import { answerRequest, sendMessage } from './threads';
 
 export type BookStatus = 'in-library' | 'lending' | 'borrowing' | 'overdue';
 
@@ -34,6 +34,26 @@ export function getBooks(): LibraryBook[] { return [...books]; }
 export function getBook(id: string): LibraryBook | undefined { return books.find(b => b.id === id); }
 
 // ─── Mutations ────────────────────────────────────────────────────────────────
+
+/** Puts a book on my shelf. */
+export function addBook(book: { title: string; author: string }): LibraryBook {
+  const added: LibraryBook = { id: `book_${Date.now()}_${books.length}`, ...book, status: 'in-library' };
+  books.push(added);
+  notify();
+  return added;
+}
+
+/** Says yes to a neighbor's request and marks my copy as lent to them. */
+export function acceptRequest(threadId: string, requestId: string): void {
+  const request = answerRequest(threadId, requestId, 'accepted');
+  if (!request) return;
+  const book = books.find(b => b.title === request.bookTitle && b.status === 'in-library');
+  if (!book) return;
+  book.status = 'lending';
+  book.dueDate = request.untilDate;
+  book.threadId = threadId;
+  notify();
+}
 
 export function returnBook(bookId: string): void {
   const book = books.find(b => b.id === bookId);

@@ -9,14 +9,15 @@ import { AnimatedButton } from '../../components/AnimatedButton';
 import { useIsWishlisted, toggleWishlist } from '../../store/wishlist';
 import { useBook, markReceived } from '../../store/library';
 import { getThread } from '../../store/threads';
+import { getNeighbor } from '../../store/neighbors';
 import { useIsDark } from '../../store/theme';
 
 // ── Static book metadata ───────────────────────────────────────────────────────
 
 const LENDERS = [
-  { id: '1', name: 'Jaydon Workman', books: 12, borrows: 8, lends: 14, distance: '0.3 mi', available: true },
-  { id: '2', name: 'Mira Siphron', books: 24, borrows: 19, lends: 22, distance: '0.6 mi', available: true },
-  { id: '3', name: 'Carlos Reyes', books: 7, borrows: 3, lends: 5, distance: '1.1 mi', available: false },
+  { ...getNeighbor('jaydon')!, available: true },
+  { ...getNeighbor('mira')!, available: true },
+  { ...getNeighbor('carlos')!, available: false },
 ];
 
 type HistoryEntry = { event: string; person: string; dates: string; type: 'lent' | 'borrowed' };
@@ -134,6 +135,12 @@ export default function BookDetailScreen() {
   const statusColor = myBook?.status === 'overdue' ? '#C0392B' : isLending ? C.teal : isBorrowing ? C.purple : C.gray;
   const statusLabel = myBook?.status === 'overdue' ? 'Overdue' : isLending ? 'Lending' : isBorrowing ? 'Borrowing' : 'In Library';
   const history = myBook ? (BOOK_HISTORY[id] ?? []) : [];
+
+  const nearestLender = LENDERS.find(l => l.available);
+  const requestFrom = (lenderId: string) => router.push({
+    pathname: '/borrow-request/[lenderId]',
+    params: { lenderId, bookTitle: displayTitle, bookAuthor: displayAuthor },
+  });
 
   const handleExtendConfirm = () => {
     const label = EXTEND_OPTIONS.find(o => o.key === extendOption)?.label ?? '+2 weeks';
@@ -291,9 +298,7 @@ export default function BookDetailScreen() {
                 {lender.available ? (
                   <AnimatedButton
                     style={[styles.requestButton, getShadow(isDark)]}
-                    onPress={() => router.push(
-                      `/borrow-request/${lender.id}?bookTitle=${encodeURIComponent(displayTitle)}&bookAuthor=${encodeURIComponent(displayAuthor)}`
-                    )}
+                    onPress={() => requestFrom(lender.id)}
                   >
                     <Text style={styles.requestButtonText}>Request</Text>
                   </AnimatedButton>
@@ -321,12 +326,12 @@ export default function BookDetailScreen() {
           </AnimatedButton>
           <AnimatedButton
             style={[styles.borrowButton, getShadow(isDark)]}
-            onPress={() => {
-              const firstAvailable = LENDERS.find(l => l.available);
-              if (firstAvailable) router.push(`/borrow-request/${firstAvailable.id}`);
-            }}
+            disabled={!nearestLender}
+            onPress={() => nearestLender && requestFrom(nearestLender.id)}
           >
-            <Text style={styles.borrowButtonText}>Request to Borrow</Text>
+            <Text style={styles.borrowButtonText}>
+              {nearestLender ? `Request from ${nearestLender.name.split(' ')[0]}` : 'On loan right now'}
+            </Text>
           </AnimatedButton>
         </View>
       )}

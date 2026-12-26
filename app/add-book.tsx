@@ -9,6 +9,7 @@ import { useState, useMemo } from 'react';
 import { Radius, Font, getColors, getShadow } from '../constants/theme';
 import { BookCover } from '../components/BookCover';
 import { AnimatedButton } from '../components/AnimatedButton';
+import { addBook } from '../store/library';
 import { useIsDark } from '../store/theme';
 
 const MOCK_RESULTS = [
@@ -144,7 +145,7 @@ export default function AddBookScreen() {
         </View>
 
         <View style={styles.bottomBar}>
-          <AnimatedButton style={[styles.addButton, getShadow(isDark)]} onPress={() => setAdded(true)}>
+          <AnimatedButton style={[styles.addButton, getShadow(isDark)]} onPress={() => { addBook({ title: selected.title, author: selected.author }); setAdded(true); }}>
             <MaterialIcons name="add" size={20} color={C.white} />
             <Text style={styles.addButtonText}>Add to Library</Text>
           </AnimatedButton>

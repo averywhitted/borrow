@@ -7,6 +7,7 @@ import { router } from 'expo-router';
 import { useState, useMemo } from 'react';
 import { Radius, Font, getColors, getShadow } from '../constants/theme';
 import { AnimatedButton } from '../components/AnimatedButton';
+import { addBook } from '../store/library';
 import { useIsDark } from '../store/theme';
 
 const GENRES = [
@@ -174,7 +175,11 @@ export default function AddBookManualScreen() {
         <View style={styles.bottomBar}>
           <AnimatedButton
             style={[styles.addButton, !canSubmit && styles.addButtonDisabled, getShadow(isDark)]}
-            onPress={() => canSubmit && setAdded(true)}
+            onPress={() => {
+              if (!canSubmit) return;
+              addBook({ title: title.trim(), author: author.trim() });
+              setAdded(true);
+            }}
             disabled={!canSubmit}
           >
             <MaterialIcons name="add" size={20} color={C.white} />
