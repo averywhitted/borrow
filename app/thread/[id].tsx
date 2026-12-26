@@ -9,7 +9,8 @@ import { Radius, Font, getColors, getShadow } from '../../constants/theme';
 import { Avatar } from '../../components/Avatar';
 import { BookCover } from '../../components/BookCover';
 import { AnimatedButton } from '../../components/AnimatedButton';
-import { useThread, updateRequestStatus, sendMessage } from '../../store/threads';
+import { useThread, answerRequest, sendMessage } from '../../store/threads';
+import { acceptRequest } from '../../store/library';
 import { useIsDark } from '../../store/theme';
 
 export default function ThreadScreen() {
@@ -128,18 +129,26 @@ export default function ThreadScreen() {
                   ) : null}
 
                   {/* Actions */}
-                  {req.status === 'pending' && (
+                  {req.status === 'pending' && msg.fromMe && (
+                    <View style={styles.statusRow}>
+                      <MaterialIcons name="schedule" size={14} color={C.gray} />
+                      <Text style={[styles.statusRowText, { color: C.gray }]}>
+                        Waiting for {neighborName.split(' ')[0]}
+                      </Text>
+                    </View>
+                  )}
+                  {req.status === 'pending' && !msg.fromMe && (
                     <View style={styles.requestActions}>
                       <AnimatedButton
                         style={[styles.acceptButton, getShadow(isDark)]}
-                        onPress={() => updateRequestStatus(thread.id, req.id, 'accepted')}
+                        onPress={() => acceptRequest(thread.id, req.id)}
                       >
                         <MaterialIcons name="check" size={16} color={C.white} />
                         <Text style={styles.acceptButtonText}>Accept</Text>
                       </AnimatedButton>
                       <AnimatedButton
                         style={[styles.declineButton, getShadow(isDark)]}
-                        onPress={() => updateRequestStatus(thread.id, req.id, 'declined')}
+                        onPress={() => answerRequest(thread.id, req.id, 'declined')}
                       >
                         <MaterialIcons name="close" size={16} color={C.black} />
                         <Text style={styles.declineButtonText}>Decline</Text>

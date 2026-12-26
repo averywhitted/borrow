@@ -50,14 +50,14 @@ const threadStore: Thread[] = [
       {
         id: 'm1', fromMe: false, text: null, isRequestCard: true,
         requestData: {
-          id: 'req1', fromName: 'Mira Siphron',
+          id: 'req1', fromName: 'Jaydon Workman',
           bookTitle: 'Piranesi', bookAuthor: 'Susanna Clarke',
           fromDate: 'Mar 10', untilDate: 'Mar 24', status: 'accepted',
         },
       },
-      { id: 'm2', fromMe: false, text: 'Jaydon Workman accepted your borrow request', isStatus: true },
-      { id: 'm3', fromMe: false, text: 'Hey! Just saw the borrow request—of course you can take Piranesi! 😊' },
-      { id: 'm4', fromMe: true, text: 'Ahh thanks!' },
+      { id: 'm2', fromMe: false, text: 'You accepted Jaydon Workman’s request', isStatus: true },
+      { id: 'm3', fromMe: false, text: 'You’re the best. I’ve been wanting to read Piranesi! 😊' },
+      { id: 'm4', fromMe: true, text: 'Enjoy it!' },
       { id: 'm5', fromMe: false, text: 'So official lol' },
       { id: 'm6', fromMe: true, text: 'Honestly same when I got yours for Song of Achilles haha.' },
       { id: 'm7', fromMe: false, text: "Speaking of… I'm like 3 chapters in and already emotionally unstable." },
@@ -181,28 +181,31 @@ export function addBorrowRequest(thread: Thread, request: BorrowRequest): void {
   notify();
 }
 
-/** Updates the status of a specific request and optionally appends a status message. */
-export function updateRequestStatus(
+/**
+ * Answers a request a neighbor sent me. Returns the answered request, or
+ * undefined when there is nothing for me to answer: only the person who
+ * received a request can accept or decline it.
+ */
+export function answerRequest(
   threadId: string,
   requestId: string,
-  status: RequestStatus,
-): void {
+  status: 'accepted' | 'declined',
+): BorrowRequest | undefined {
   const thread = threadStore.find((t) => t.id === threadId);
-  if (!thread) return;
+  const msg = thread?.messages.find((m) => m.requestData?.id === requestId);
+  if (!thread || !msg?.requestData || msg.fromMe || msg.requestData.status !== 'pending') return undefined;
 
-  const msg = thread.messages.find((m) => m.requestData?.id === requestId);
-  if (msg?.requestData) {
-    msg.requestData.status = status;
-    const verb = status === 'accepted' ? 'accepted' : 'declined';
-    thread.messages.push({
-      id: `msg_${Date.now()}`,
-      fromMe: false,
-      text: `${thread.neighborName} ${verb} your borrow request`,
-      isStatus: true,
-    });
-    thread.lastUpdated = Date.now();
-    notify();
-  }
+  msg.requestData.status = status;
+  thread.messages.push({
+    id: `msg_${Date.now()}`,
+    fromMe: true,
+    text: `You ${status} ${thread.neighborName}’s request`,
+    isStatus: true,
+  });
+  if (status === 'accepted') thread.lendingCount = (thread.lendingCount ?? 0) + 1;
+  thread.lastUpdated = Date.now();
+  notify();
+  return msg.requestData;
 }
 
 /** Appends a chat message to a thread. */

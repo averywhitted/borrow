@@ -9,14 +9,8 @@ import { Radius, Font, getColors, getShadow } from '../../constants/theme';
 import { AnimatedButton } from '../../components/AnimatedButton';
 import { Avatar } from '../../components/Avatar';
 import { getOrCreateThread, addBorrowRequest } from '../../store/threads';
+import { getNeighbor } from '../../store/neighbors';
 import { useIsDark } from '../../store/theme';
-
-const LENDERS: Record<string, { name: string; distance: string }> = {
-  '1': { name: 'Jaydon Workman', distance: '0.3 mi' },
-  '2': { name: 'Priya Okonkwo', distance: '0.6 mi' },
-  '3': { name: 'Carlos Reyes', distance: '1.1 mi' },
-  '4': { name: 'Sasha Volkov', distance: '1.4 mi' },
-};
 
 function generateDates(count: number): string[] {
   const dates: string[] = [];
@@ -40,7 +34,7 @@ export default function BorrowRequestScreen() {
     bookAuthor?: string;
   }>();
 
-  const lender = LENDERS[lenderId] ?? { name: 'Neighbor', distance: '—' };
+  const lender = getNeighbor(lenderId);
   const dates = useMemo(() => generateDates(90), []);
 
   const [fromIndex, setFromIndex] = useState(0);
@@ -52,12 +46,26 @@ export default function BorrowRequestScreen() {
     if (untilIndex <= i + 6) setUntilIndex(i + 14);
   };
 
+  // Never send a request without knowing who it goes to and which book it is for.
+  if (!lender || !bookTitle) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={[styles.content, styles.topRow]}>
+          <Text style={styles.lenderName}>Pick a book and a neighbor first.</Text>
+          <TouchableOpacity onPress={() => router.back()}>
+            <MaterialIcons name="close" size={24} color={C.black} />
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   const handleSend = () => {
     const thread = getOrCreateThread(lenderId, lender.name);
     addBorrowRequest(thread, {
       id: `req_${Date.now()}`,
       fromName: 'Avery Whitted',
-      bookTitle: bookTitle ?? 'Unknown Book',
+      bookTitle,
       bookAuthor: bookAuthor,
       fromDate: dates[fromIndex],
       untilDate: dates[untilIndex],

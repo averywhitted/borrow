@@ -72,9 +72,8 @@ export function WheelPicker({
       <View
         style={[
           styles.indicator,
-          { borderColor: indicatorBorder, backgroundColor: indicatorBg },
+          { borderColor: indicatorBorder, backgroundColor: indicatorBg, pointerEvents: 'none' },
         ]}
-        style={{ pointerEvents: 'none' }}
       />
       <ScrollView
         ref={ref}
